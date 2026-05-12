@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.env
+data/*.db
+data/*.sqlite
+data/agent_memory.json
+data/exports/*
+.streamlit/secrets.toml
