@@ -108,3 +108,27 @@ SMTP_FROM_NAME = "My News Agent"
 - 언론사 기사 전문을 무단 복제하지 마세요.
 - 제목, 짧은 요약, 출처, 원문 링크 중심의 큐레이션을 권장합니다.
 - RSS 제공 조건과 각 사이트의 이용약관을 확인하세요.
+
+
+## Gmail SMTP 인증 오류 해결
+
+`SMTPAuthenticationError`가 발생하면 대부분 아래 원인입니다.
+
+1. Gmail 일반 로그인 비밀번호를 `SMTP_PASSWORD`에 넣은 경우
+2. Google 계정 2단계 인증이 꺼져 있어 앱 비밀번호를 만들 수 없는 경우
+3. 앱 비밀번호를 복사할 때 공백/오타가 들어간 경우
+4. `SMTP_USER`와 앱 비밀번호를 발급한 Gmail 계정이 다른 경우
+5. Google Workspace 계정에서 관리자가 SMTP/앱 비밀번호 사용을 막은 경우
+
+Gmail 권장 설정:
+
+```toml
+SMTP_HOST = "smtp.gmail.com"
+SMTP_PORT = "587"
+SMTP_USER = "your_email@gmail.com"
+SMTP_PASSWORD = "16자리_앱_비밀번호"
+SMTP_FROM_NAME = "My News Agent"
+```
+
+앱 비밀번호는 Google 계정 > 보안 > 2단계 인증 > 앱 비밀번호에서 생성합니다.
+Gmail 일반 로그인 비밀번호를 넣으면 인증 실패가 날 수 있습니다.

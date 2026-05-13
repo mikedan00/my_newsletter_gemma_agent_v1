@@ -27,7 +27,7 @@ from src.config import (
     SUBSCRIBERS_CSV,
     get_secret,
 )
-from src.emailer import send_newsletter, smtp_configured
+from src.emailer import send_newsletter, smtp_configured, smtp_debug_info
 from src.llm_client import hf_configured
 from src.news_fetcher import fetch_feeds, filter_news, score_news
 from src.newsletter import build_markdown, build_platform_guide, markdown_to_basic_html
@@ -445,6 +445,10 @@ def page_subscribers_send() -> None:
         st.warning("대량 발송은 STIBEE/Mailchimp/Beehiiv를 권장합니다. SMTP는 테스트 또는 소규모 발송용입니다.")
         if not smtp_configured():
             st.info("SMTP 설정이 없습니다. .env 또는 Streamlit Secrets를 확인하세요.")
+        else:
+            with st.expander("SMTP 설정 상태 확인"):
+                st.json(smtp_debug_info())
+                st.caption("비밀번호 값은 표시하지 않고, 설정 여부와 길이만 표시합니다. Gmail 앱 비밀번호는 보통 공백 제외 16자리입니다.")
 
         subject = st.text_input("메일 제목", value=f"오늘의 핵심 뉴스 {datetime.now().strftime('%Y-%m-%d')}")
         html = markdown_to_basic_html(st.session_state.get("draft_md", ""))
@@ -464,12 +468,14 @@ def page_subscribers_send() -> None:
             if not recipients:
                 st.error("발송 대상이 없습니다.")
                 return
-            sent, errors = send_newsletter(recipients, subject, html, text_body=subject)
+            with st.spinner("SMTP 발송을 시도하는 중입니다..."):
+                sent, errors = send_newsletter(recipients, subject, html, text_body=subject)
             if sent:
                 st.success(f"{sent}건 발송했습니다.")
             if errors:
-                st.error("일부 발송 실패")
-                st.write(errors)
+                st.error("발송 실패 또는 일부 실패")
+                for err in errors:
+                    st.warning(err)
 
 
 def page_deploy() -> None:
